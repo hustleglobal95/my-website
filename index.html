@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Decision-Grade Brand Audit Dashboard</title>
+  <style>
+    :root {
+      --bg:#f5f7fb; --card:#ffffff; --soft:#fafcff; --line:#e3e8f2; --text:#23324d; --muted:#5f6f8b;
+      --green:#2f8f65; --lime:#95c55a; --yellow:#f0bd47; --orange:#e99560; --blue:#dce7fb; --navy:#245d86; --danger:#c86d4b;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: Inter, Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .page { max-width:1500px; margin:0 auto; padding:28px; }
+    h1,h2,h3,h4,p { margin:0; }
+    .divider { height:1px; background:var(--line); margin:22px 0; }
+    .topbar, .row, .between { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 24px; }
+    .grid-2 { display:grid; grid-template-columns:1.7fr 1fr; gap:18px; }
+    .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+    .stack { display:grid; gap:12px; }
+    .hero h1 { font-size:40px; }
+    .hero p { color:var(--muted); font-size:15px; max-width:920px; line-height:1.45; }
+    .panel-title { display:flex; align-items:center; gap:10px; font-size:24px; font-weight:800; }
+    .badge { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; color:#fff; font-weight:800; }
+    .badge-green { background:#38a169; } .badge-amber { background:#e9b54b; } .badge-lime { background:#93c355; }
+    .badge-blue { background:#245d86; } .badge-red { background:#ca6e4b; }
+    .input, .select, .btn, .textarea { border:1px solid var(--line); border-radius:12px; padding:11px 14px; background:#fff; color:var(--text); font:inherit; }
+    .input, .select, .textarea { width:100%; }
+    .textarea { min-height:86px; resize:vertical; }
+    .btn { cursor:pointer; width:auto; }
+    .btn:hover { filter:brightness(.98); }
+    .btn.primary { background:#eff5ff; border-color:#d6e4fb; }
+    .btn.soft { background:var(--soft); }
+    .url-card { display:grid; grid-template-columns: 1fr auto auto; gap:12px; align-items:center; }
+    .chip { display:inline-flex; align-items:center; gap:8px; border-radius:999px; padding:8px 12px; font-size:14px; font-weight:700; border:1px solid #d7e2fb; background:#eef4ff; color:#42516d; }
+    .summary-side { background:#fbfaf2; }
+    .field { display:flex; gap:10px; flex-wrap:wrap; font-size:17px; }
+    .field strong { min-width:150px; }
+    .meta { display:grid; gap:12px; font-size:17px; }
+    .green { color:var(--green); font-weight:800; }
+    .score-layout { display:grid; grid-template-columns:2.1fr 1fr; gap:18px; margin-top:18px; }
+    .chart-wrap { border:1px solid var(--line); border-radius:14px; padding:18px; }
+    .bars { display:grid; grid-template-columns:repeat(5,1fr); gap:18px; align-items:end; min-height:210px; padding:8px; border-bottom:1px solid #d8e2ef; }
+    .metric { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:12px; }
+    .bar-group { height:120px; display:flex; align-items:flex-end; gap:10px; }
+    .bar { width:42px; border-radius:8px 8px 0 0; }
+    .b1{background:var(--green);} .b2{background:var(--yellow);} .b3{background:var(--lime);} .b4{background:var(--orange);} .b5{background:var(--navy);}
+    .metric-label { text-align:center; font-size:16px; line-height:1.3; }
+    .metric-score { font-weight:800; font-size:16px; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .kpi { border:1px solid var(--line); border-radius:14px; background:var(--soft); padding:16px; }
+    .kpi .label { color:var(--muted); font-size:13px; margin-bottom:8px; }
+    .kpi .value { font-size:26px; font-weight:800; }
+    ul.clean { margin:0; padding-left:20px; display:grid; gap:12px; color:#42516d; line-height:1.45; }
+    .op-item { padding:14px 0; border-top:1px solid var(--line); }
+    .op-item:first-child { border-top:none; padding-top:0; }
+    .op-head { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }
+    .rank { width:26px; height:26px; border-radius:6px; display:grid; place-items:center; color:#fff; font-weight:800; }
+    .rank.one{background:var(--green);} .rank.two{background:var(--navy);} .rank.three{background:#9298ac;}
+    .pill { display:inline-flex; align-items:center; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; }
+    .pill-green{ background:#dff1e6; color:#2f6e47; } .pill-yellow{ background:#f8ebc6; color:#82621a; } .pill-blue{ background:#e7f0ff; color:#36587f; } .pill-red{ background:#f9e4df; color:#8c4d38; }
+    .small { font-size:14px; color:var(--muted); line-height:1.45; }
+    .subgrid { display:grid; grid-template-columns:1.2fr 1fr; gap:18px; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--line); font-size:14px; }
+    th { color:var(--muted); font-weight:700; }
+    .risk-row { display:grid; grid-template-columns:1fr auto; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+    .risk-row:first-child { border-top:none; }
+    .risk-badge { border-radius:999px; padding:6px 10px; font-size:12px; font-weight:800; }
+    .risk-low { background:#e3f3e8; color:#2f6c47; } .risk-medium { background:#f8ebc6; color:#7c5c18; } .risk-high { background:#f8e3de; color:#8a4a36; }
+    .roadmap { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .road-card { border:1px solid var(--line); border-radius:14px; background:var(--soft); padding:16px; }
+    .road-card h4 { margin-bottom:10px; font-size:18px; }
+    .bench-grid, .channel-grid { display:grid; gap:12px; }
+    .bench-row, .channel-row, .journey-row, .sens-row { border:1px solid var(--line); border-radius:14px; background:var(--soft); padding:14px; }
+    .bench-head, .channel-head, .journey-head, .sens-head { display:grid; gap:12px; align-items:center; }
+    .bench-head { grid-template-columns:1.3fr .7fr .7fr .7fr; }
+    .channel-head { grid-template-columns:1.1fr .8fr .8fr .8fr .8fr; }
+    .journey-head { grid-template-columns:1.2fr .8fr .8fr .8fr .8fr; }
+    .sens-head { grid-template-columns:1.3fr .8fr .8fr .8fr; }
+    .delta.up { color:var(--green); font-weight:800; } .delta.down { color:var(--danger); font-weight:800; }
+    .mini-bar-wrap { height:10px; background:#e7edf6; border-radius:999px; overflow:hidden; margin-top:10px; }
+    .mini-bar { height:100%; background:linear-gradient(90deg, var(--green), var(--lime)); }
+    .forecast-controls { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .forecast-controls .full { grid-column:1 / -1; }
+    .preset-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; }
+    .preset-card { border:1px solid var(--line); border-radius:14px; padding:14px; background:var(--soft); cursor:pointer; }
+    .preset-card.active { border-color:#8fbc6a; background:#f4faed; box-shadow:inset 0 0 0 1px #8fbc6a; }
+    .goal-box, .scenario-box { border:1px solid var(--line); border-radius:14px; background:#fbfaf2; padding:16px; }
+    .editor { display:none; }
+    .editor.open { display:block; }
+    .editor-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+    .footer-note { margin-top:12px; color:var(--muted); font-size:13px; line-height:1.45; }
+    @media (max-width:1280px){ .grid-2, .grid-3, .grid-4, .grid-5, .score-layout, .subgrid, .roadmap, .kpis, .forecast-controls, .editor-grid, .url-card, .preset-grid, .bench-head, .channel-head, .journey-head, .sens-head { grid-template-columns:1fr; } }
+    @media (max-width:760px){ .page { padding:18px; } .hero h1 { font-size:30px; } .bar { width:28px; } .field strong { min-width:100%; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar hero">
+      <div>
+        <h1>Decision-Grade Brand Audit Dashboard</h1>
+        <p>Turn a brand URL into an executive-ready report with scoring, financial impact, risk assessment, benchmark context, channel forecasts, implementation roadmap, and strategic recommendations.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="toggleEditorBtn">Edit Inputs</button>
+        <button class="btn" id="useDemoUrlBtn">Use Demo URL</button>
+        <button class="btn" id="loadSampleBtn">Reload Sample</button>
+        <button class="btn primary" id="exportJsonBtn">Export JSON</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="panel-title"><span class="badge badge-blue">↗</span> Run Instant Brand Report</div>
+      <p class="small" style="margin-top:10px;">Type a website URL to generate a realistic report preview. This version uses a built-in analyzer model so the experience works immediately and can later be connected to live scraping or an AI backend.</p>
+      <div class="divider"></div>
+      <div class="url-card">
+        <input class="input" id="urlInput" placeholder="Type a brand URL, like https://glowskincare.com" />
+        <button class="btn primary" id="generateReportBtn">Generate Report</button>
+        <button class="btn soft" id="demoPresetBtn">Use Ecommerce Demo</button>
+      </div>
+      <div class="between" style="margin-top:14px;">
+        <span class="chip" id="scanStatus">Waiting for URL</span>
+        <span class="small" id="lastScanMeta">No scan run yet</span>
+      </div>
+    </div>
+
+    <div class="card editor" id="editor" style="margin-top:18px;">
+      <div class="panel-title"><span class="badge badge-green">✓</span> Input Controls</div>
+      <div class="divider"></div>
+      <div class="editor-grid">
+        <input class="input" id="brandInput" placeholder="Brand name" />
+        <input class="input" id="industryInput" placeholder="Industry" />
+        <input class="input" id="audienceInput" placeholder="Audience" />
+        <input class="input" id="pricingInput" placeholder="Pricing" />
+        <input class="input" id="positioningInput" placeholder="Positioning" />
+        <select class="select" id="maturityInput"><option>Beginner</option><option>Growing</option><option>Established</option><option>Advanced</option><option>Market Leader</option></select>
+        <input class="input" id="confidenceInput" type="number" min="0" max="100" placeholder="Confidence %" />
+        <input class="input" id="revenueInput" type="number" min="0" placeholder="Current monthly revenue" />
+        <input class="input" id="adSpendInput" type="number" min="0" placeholder="Monthly ad spend" />
+        <input class="input" id="aovInput" type="number" min="0" placeholder="Average order value" />
+      </div>
+      <div class="actions" style="margin-top:14px;">
+        <button class="btn primary" id="applyBtn">Apply Changes</button>
+        <button class="btn" id="resetBtn">Reset Defaults</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="card">
+        <div class="field"><strong>Brand:</strong><span id="brand"></span></div>
+        <div class="field"><strong>Industry:</strong><span id="industry"></span></div>
+        <div class="field"><strong>Target Audience:</strong><span id="audience"></span></div>
+        <div class="field"><strong>Pricing:</strong><span id="pricing"></span></div>
+        <div class="field"><strong>Positioning:</strong><span id="positioning"></span></div>
+        <div class="field"><strong>Core Promise:</strong><span id="promise"></span></div>
+      </div>
+      <div class="card summary-side">
+        <h2>Audit Summary</h2>
+        <div class="divider"></div>
+        <div class="meta">
+          <div class="between"><span>Marketing Maturity</span><span class="green" id="maturity"></span></div>
+          <div class="between"><span>Confidence</span><span class="green" id="confidenceLabel"></span></div>
+          <div class="between"><span>Pages Analyzed</span><b id="pagesAnalyzed"></b></div>
+          <div class="between"><span>Benchmarked Brands</span><b id="benchmarked"></b></div>
+          <div class="between"><span>Overall Score</span><b id="overallScoreInline"></b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="score-layout">
+      <div class="card">
+        <div class="between"><h2>Marketing Scorecard</h2><span class="small">Weighted score based on clarity, offer, differentiation, trust, and conversion readiness.</span></div>
+        <div class="chart-wrap" style="margin-top:14px;">
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kpis">
+          <div class="kpi"><div class="label">Overall Score</div><div class="value" id="overallScore"></div></div>
+          <div class="kpi"><div class="label">Conversion Readiness</div><div class="value" id="conversionReadiness"></div></div>
+          <div class="kpi"><div class="label">Trust</div><div class="value" id="trustScore"></div></div>
+          <div class="kpi"><div class="label">Differentiation</div><div class="value" id="diffScore"></div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="stack small">
+          <div id="analyzedMeta"></div>
+          <div id="confidenceMeta"></div>
+          <div id="qualityMeta"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:18px;">
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-green">✓</span> Key Strengths</div>
+        <div class="divider"></div>
+        <ul class="clean" id="strengths"></ul>
+      </div>
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-amber">!</span> Key Weaknesses</div>
+        <div class="divider"></div>
+        <ul class="clean" id="weaknesses"></ul>
+      </div>
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-lime">↗</span> Top Opportunities</div>
+        <div class="divider"></div>
+        <div id="opportunities"></div>
+      </div>
+    </div>
+
+    <div class="subgrid" style="margin-top:18px;">
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-blue">$</span> Financial Impact & ROI Modeling</div>
+        <div class="divider"></div>
+        <div class="kpis">
+          <div class="kpi"><div class="label">Current Revenue</div><div class="value" id="currentRevenue"></div></div>
+          <div class="kpi"><div class="label">Projected Revenue</div><div class="value" id="projectedRevenue"></div></div>
+          <div class="kpi"><div class="label">Incremental Gain</div><div class="value" id="incrementalRevenue"></div></div>
+          <div class="kpi"><div class="label">Payback Period</div><div class="value" id="paybackPeriod"></div></div>
+        </div>
+        <div class="grid-4" style="margin-top:12px;">
+          <div class="kpi"><div class="label">CAC</div><div class="value" id="cac"></div></div>
+          <div class="kpi"><div class="label">CPL</div><div class="value" id="cpl"></div></div>
+          <div class="kpi"><div class="label">ROAS</div><div class="value" id="roas"></div></div>
+          <div class="kpi"><div class="label">MER</div><div class="value" id="mer"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-red">⚠</span> Risk Assessment</div>
+        <div class="divider"></div>
+        <div id="risks"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="panel-title"><span class="badge badge-green">30</span> Implementation Roadmap</div>
+      <div class="divider"></div>
+      <div class="roadmap" id="roadmap"></div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="panel-title"><span class="badge badge-blue">#</span> Competitive Benchmarking</div>
+      <div class="divider"></div>
+      <div class="bench-grid" id="benchmarking"></div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-lime">◎</span> Market Opportunity Analysis</div>
+        <div class="divider"></div>
+        <div class="kpis">
+          <div class="kpi"><div class="label">Category Demand Trend</div><div class="value" id="trend"></div></div>
+          <div class="kpi"><div class="label">Search Demand</div><div class="value" id="searchDemand"></div></div>
+          <div class="kpi"><div class="label">Competition Intensity</div><div class="value" id="competitionIntensity"></div></div>
+          <div class="kpi"><div class="label">Opportunity Class</div><div class="value" id="opportunityClass"></div></div>
+        </div>
+        <p class="small" id="marketNarrative" style="margin-top:12px;"></p>
+      </div>
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-amber">↘</span> Funnel Leakage Analysis</div>
+        <div class="divider"></div>
+        <table>
+          <thead><tr><th>Stage</th><th>Volume</th><th>Conv.</th><th>Leak</th></tr></thead>
+          <tbody id="funnelTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="panel-title"><span class="badge badge-blue">J</span> Customer Journey Breakdown</div>
+      <div class="divider"></div>
+      <div class="channel-grid" id="journeyRows"></div>
+    </div>
+
+    <div class="grid-3" style="margin-top:18px;">
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-green">M</span> Messaging & Positioning Audit</div>
+        <div class="divider"></div>
+        <ul class="clean" id="messagingAudit"></ul>
+      </div>
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-red">X</span> Conversion Barrier Analysis</div>
+        <div class="divider"></div>
+        <ul class="clean" id="barriers"></ul>
+      </div>
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-lime">P</span> Customer Persona Validation</div>
+        <div class="divider"></div>
+        <ul class="clean" id="personaValidation"></ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="panel-title"><span class="badge badge-blue">↗</span> Channel Performance Forecast</div>
+      <div class="divider"></div>
+      <div class="channel-grid" id="channelForecast"></div>
+    </div>
+
+    <div class="subgrid" style="margin-top:18px;">
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-green">↗</span> Ads Results Preview Tool</div>
+        <div class="divider"></div>
+        <p class="small">Use this as a plug-and-play estimator. Pick a business type, scenario, spend, and goal. The model will compare baseline performance to what could happen if the recommendations are implemented well.</p>
+        <div class="preset-grid" id="presetGrid">
+          <div class="preset-card active" data-model="ecommerce"><h4>Ecommerce</h4><p class="small">Product sales, checkout flow, AOV-driven.</p></div>
+          <div class="preset-card" data-model="leadgen"><h4>Lead Generation</h4><p class="small">Calls, forms, consults, booked leads.</p></div>
+          <div class="preset-card" data-model="info"><h4>Info Product</h4><p class="small">Lower friction offers and email leverage.</p></div>
+          <div class="preset-card" data-model="saas"><h4>SaaS</h4><p class="small">Trial or demo flow with slower conversion.</p></div>
+        </div>
+        <div class="forecast-controls" style="margin-top:14px;">
+          <div><label class="small">Monthly Ad Spend</label><input class="input" id="forecastSpend" type="number" min="0" /></div>
+          <div><label class="small">Average Order Value</label><input class="input" id="forecastAov" type="number" min="0" /></div>
+          <div><label class="small">Scenario</label><select class="select" id="scenario"><option value="conservative">Conservative</option><option value="balanced" selected>Balanced</option><option value="aggressive">Aggressive</option></select></div>
+          <div><label class="small">Monthly Goal</label><input class="input" id="forecastGoal" type="number" min="0" /></div>
+          <div class="full actions"><button class="btn primary" id="smartDefaultsBtn">Apply Smart Defaults</button><button class="btn" id="recalcForecastBtn">Recalculate Forecast</button></div>
+        </div>
+        <div class="kpis" style="margin-top:14px;">
+          <div class="kpi"><div class="label">Projected Clicks</div><div class="value" id="forecastClicks"></div></div>
+          <div class="kpi"><div class="label">Projected Leads</div><div class="value" id="forecastLeads"></div></div>
+          <div class="kpi"><div class="label">Projected Customers</div><div class="value" id="forecastCustomers"></div></div>
+          <div class="kpi"><div class="label">Projected Revenue</div><div class="value" id="forecastRevenue"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-amber">≈</span> Sensitivity Analysis</div>
+        <div class="divider"></div>
+        <div id="sensitivityRows"></div>
+        <div class="goal-box" style="margin-top:14px;">
+          <div class="between"><strong>Goal Check</strong><span id="goalCheck" class="green"></span></div>
+          <p class="small" id="goalNarrative" style="margin-top:8px;"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-blue">R</span> Resource Requirements</div>
+        <div class="divider"></div>
+        <ul class="clean" id="resources"></ul>
+      </div>
+      <div class="card">
+        <div class="panel-title"><span class="badge badge-green">✓</span> Strategic Recommendation Summary</div>
+        <div class="divider"></div>
+        <div class="stack">
+          <div><strong>Primary Recommendation</strong><p class="small" id="primaryRec" style="margin-top:6px;"></p></div>
+          <div><strong>Secondary Recommendation</strong><p class="small" id="secondaryRec" style="margin-top:6px;"></p></div>
+          <div><strong>Do Not Pursue Yet</strong><p class="small" id="avoidRec" style="margin-top:6px;"></p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">This demo is optimized for strategy reviews, sales conversations, and client-facing presentations. The current analyzer is simulated from the entered domain and assumptions, which makes the interface usable now and easy to connect to real data later.</div>
+  </div>
+
+<script>
+const fmtMoney = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n || 0);
+const fmtNum = n => new Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(n || 0);
+const clamp = (n,min,max)=>Math.min(max,Math.max(min,n));
+
+const metricsTemplate = [
+  {key:'clarity', label:'Clarity', color:'b1', weight:.20},
+  {key:'offer', label:'Offer Strength', color:'b2', weight:.25},
+  {key:'differentiation', label:'Differentiation', color:'b3', weight:.15},
+  {key:'trust', label:'Trust', color:'b4', weight:.15},
+  {key:'conversion', label:'Conversion Readiness', color:'b5', weight:.25},
+];
+
+const presetModels = {
+  ecommerce:{cpc:1.7, ctr:1.5, cvr:2.1, closeRate:100, leadRate:2.1},
+  leadgen:{cpc:4.9, ctr:1.3, cvr:10.5, closeRate:16, leadRate:10.5},
+  info:{cpc:1.2, ctr:1.8, cvr:4.4, closeRate:38, leadRate:4.4},
+  saas:{cpc:7.2, ctr:1.1, cvr:5.8, closeRate:12, leadRate:5.8}
+};
+
+function sampleFromUrl(rawUrl='https://glowskincare.com') {
+  const url = rawUrl.trim() || 'https://glowskincare.com';
+  const host = url.replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0] || 'brandsite.com';
+  const baseName = host.split('.')[0].replace(/[-_]/g,' ');
+  const niceName = baseName.replace(/\b\w/g, c => c.toUpperCase());
+
+  let type='ecommerce', industry='Beauty & Skincare', audience='Women 24–42 seeking premium-feel skincare', pricing='Mid-range premium', promise='Simple products that make skin look healthier fast', positioning='Clean, modern skincare with a premium aesthetic';
+  let strengths=['Premium visual presentation supports elevated perception','Product pages communicate benefits clearly at first glance','Creative style is polished enough for paid social use'];
+  let weaknesses=['Email capture is weak or low incentive','Offer lacks urgency or a stronger bundle structure','Differentiation is present visually but softer in messaging'];
+  let risks=[
+    {name:'Reliance on one paid channel for acquisition', level:'medium', note:'Performance could swing hard if CPMs rise or creative fatigue sets in.'},
+    {name:'Category competition is high', level:'medium', note:'Clearer proof and positioning are needed to defend pricing.'},
+    {name:'Retention system is underdeveloped', level:'high', note:'Without stronger lifecycle flows, CAC recovery may stay weak.'}
+  ];
+  let messaging=['Value proposition is clear but still broad relative to category leaders','Emotional drivers lean toward confidence, glow, and simplicity','Proof stack needs stronger authority signals such as before/after, UGC, or expert validation'];
+  let barriers=['No visible guarantee or risk-reversal near the buy decision','Limited urgency near featured products','Lead capture offer is not compelling enough to interrupt browsing'];
+  let persona=['Primary buyer appears convenience-driven and image-aware','Current messaging aligns with mid-premium consumers more than budget shoppers','Opportunity exists to segment messaging for first-time buyers vs repeat buyers'];
+  let resources=['Lifecycle email or SMS owner to recover abandoned traffic','Creative production support for hooks, UGC, and testing volume','Landing page and CRO resource for fast experiments'];
+  let primaryRec='Strengthen conversion architecture first by improving offer framing, social proof placement, and email capture before scaling spend.';
+  let secondaryRec='Launch an intentional retargeting layer with creative tailored to objections, proof, and urgency.';
+  let avoidRec='Do not expand into too many new product lines yet. The current funnel should convert better before adding catalog complexity.';
+  let roadmap={
+    d30:['Tighten homepage hero and CTA hierarchy','Add a first-purchase incentive and stronger email capture','Move social proof above the fold on product pages'],
+    d60:['Launch retargeting creative by objection type','Test bundle and subscription framing','Improve post-click pages for top traffic sources'],
+    d90:['Scale winning campaigns','Build retention offers and replenishment triggers','Benchmark against 3–5 category leaders monthly']
+  };
+  let metrics={clarity:7.8, offer:6.6, differentiation:6.1, trust:6.9, conversion:6.4};
+  let market={trend:'Rising', searchDemand:'Strong', competition:'High', class:'Competitive', narrative:'Demand is healthy, but the market is crowded. Growth is available if the brand sharpens proof, retention, and differentiated offer framing.'};
+
+  if (/agency|growth|media|ads|marketing|studio/.test(host)) {
+    type='leadgen'; industry='Marketing Services'; audience='Founders and operators seeking measurable growth support'; pricing='Premium service-based'; promise='More qualified leads and clearer growth systems'; positioning='Performance-driven service brand with strategic positioning';
+    strengths=['Service promise is performance-oriented and easy to understand','Case-study style proof can be leveraged into stronger authority','Lead generation funnel is naturally easier to model and improve'];
+    weaknesses=['Trust depends too heavily on claims if proof stack is thin','Sales process may require more qualification support','Offer packaging may feel custom but vague without clearer scope tiers'];
+    risks=[
+      {name:'Sales cycle depends on trust and speed-to-lead', level:'high', note:'Lead quality matters less if follow-up speed is weak.'},
+      {name:'Service differentiation can blur quickly', level:'medium', note:'Without sharper positioning, price pressure increases.'},
+      {name:'Pipeline volatility risk', level:'medium', note:'A few lost deals can swing revenue heavily.'}
+    ];
+    messaging=['Promise centers on growth and outcomes, which is strategically strong','Case studies and proof need to be front-loaded to reduce skepticism','A simpler explanation of process would improve conversion from cold traffic'];
+    barriers=['No immediate trust anchor near form submission','Offer scope may feel too custom for quick decision-making','Calendar or form friction may reduce booked calls'];
+    persona=['Primary persona is results-oriented and time-sensitive','Messaging aligns with founders, operators, and lean teams','Add segmentation for local service brands vs digital-first businesses'];
+    resources=['Closer follow-up system or SDR support','Operator to maintain CRM and attribution clarity','Creative and landing page support for offer testing'];
+    primaryRec='Clarify the offer into simpler packages with stronger case-study proof and a faster route to booked calls.';
+    secondaryRec='Improve speed-to-lead and nurture workflow to convert more of the same traffic.';
+    avoidRec='Do not spread spend across too many channels before the core offer and follow-up system are tighter.';
+    roadmap={
+      d30:['Rewrite core value proposition around one high-value problem','Add proof stack near all forms and CTAs','Simplify booking path to one clear action'],
+      d60:['Build nurture flow for unbooked leads','Test industry-specific landing pages','Improve qualification questions'],
+      d90:['Scale best-converting offer page','Build benchmark database by niche','Add referral and partner acquisition layer']
+    };
+    metrics={clarity:7.4, offer:6.3, differentiation:6.7, trust:6.2, conversion:5.9};
+    market={trend:'Stable', searchDemand:'Moderate', competition:'High', class:'Crowded', narrative:'Demand exists, but buyers need rapid trust signals and stronger specificity. A sharper sales narrative will likely outperform a broad one.'};
+  } else if (/saas|software|app|flow|cloud|ai/.test(host)) {
+    type='saas'; industry='SaaS / Software'; audience='Teams seeking speed, automation, and operational leverage'; pricing='Subscription-based', promise='Save time and reduce operational complexity', positioning='Workflow software built for speed and efficiency';
+    metrics={clarity:7.0, offer:6.4, differentiation:6.5, trust:6.8, conversion:5.8};
+    market={trend:'Rising', searchDemand:'Strong', competition:'High', class:'Emerging', narrative:'The category is expanding, but buyers compare alternatives closely. Proof, onboarding clarity, and fast time-to-value are central.'};
+  }
+
+  const pages = type==='leadgen' ? 9 : 12;
+  const benchmarked = type==='leadgen' ? 4 : 5;
+  const confidence = type==='leadgen' ? 82 : 86;
+  const currentRevenue = type==='leadgen' ? 68000 : 48000;
+  const adSpend = type==='leadgen' ? 15000 : 9000;
+  const aov = type==='leadgen' ? 3200 : 74;
+
+  return {
+    url, type, brand:niceName, industry, audience, pricing, positioning, promise,
+    maturity: metrics.conversion > 7 ? 'Established' : 'Growing',
+    confidence, pages, benchmarked, currentRevenue, adSpend, aov,
+    metrics, strengths, weaknesses, risks, messaging, barriers, persona, resources,
+    primaryRec, secondaryRec, avoidRec, roadmap, market
+  };
+}
+
+let state = sampleFromUrl();
+
+function weightedScore(metrics) {
+  return metricsTemplate.reduce((sum,m)=>sum + metrics[m.key]*m.weight, 0);
+}
+
+function computeDerived(data) {
+  const overall = weightedScore(data.metrics);
+  const model = presetModels[data.type] || presetModels.ecommerce;
+  const clicks = data.adSpend / model.cpc;
+  const leads = clicks * (model.leadRate/100);
+  const customers = data.type==='leadgen' || data.type==='saas' ? leads * (model.closeRate/100) : clicks * (model.cvr/100);
+  const revenue = customers * data.aov;
+  const upliftFactor = 1 + ((10 - data.metrics.conversion) * 0.035) + ((10 - data.metrics.offer) * 0.02);
+  const projectedRevenue = Math.round(Math.max(data.currentRevenue * (1 + (overall/10 - .55) * .42), revenue * upliftFactor));
+  const incrementalRevenue = Math.max(0, projectedRevenue - data.currentRevenue);
+  const cpl = leads ? data.adSpend / leads : 0;
+  const cac = customers ? data.adSpend / customers : 0;
+  const roas = data.adSpend ? revenue / data.adSpend : 0;
+  const mer = data.adSpend ? projectedRevenue / data.adSpend : 0;
+  const payback = incrementalRevenue ? (data.adSpend / incrementalRevenue) : 0;
+
+  const benchmark = [
+    {label:'Conversion Readiness', yours:data.metrics.conversion, industryAvg:data.type==='leadgen'?6.4:7.1, leader:data.type==='leadgen'?7.8:8.3},
+    {label:'Trust', yours:data.metrics.trust, industryAvg:6.8, leader:8.4},
+    {label:'Differentiation', yours:data.metrics.differentiation, industryAvg:6.5, leader:8.1},
+    {label:'Offer Strength', yours:data.metrics.offer, industryAvg:data.type==='leadgen'?6.6:7.3, leader:8.5}
+  ];
+
+  const channels = [
+    {name:'Meta Ads', cpa: Math.round(cac*1.05 || 0), conv: (data.metrics.conversion/2.5).toFixed(1)+'%', roi: (roas*1.1).toFixed(1)+'x', fit:'High'},
+    {name:'Google Search', cpa: Math.round(cac*0.9 || 0), conv: (data.metrics.conversion/2.2).toFixed(1)+'%', roi: (roas*1.25).toFixed(1)+'x', fit:'High'},
+    {name:'Email / SMS', cpa: Math.round(cac*0.35 || 0), conv: (data.metrics.conversion/1.4).toFixed(1)+'%', roi: (roas*2.1).toFixed(1)+'x', fit:'Very High'},
+    {name:'TikTok', cpa: Math.round(cac*1.15 || 0), conv: (data.metrics.conversion/2.8).toFixed(1)+'%', roi: (roas*0.95).toFixed(1)+'x', fit:'Medium'}
+  ];
+
+  const journey = [
+    {stage:'Awareness', traffic:Math.round(clicks*2.6), drop:'47%', conv:'53%', time:'Same session'},
+    {stage:'Interest', traffic:Math.round(clicks), drop:'68%', conv:'32%', time:'1–2 days'},
+    {stage:'Consideration', traffic:Math.round(leads || clicks*.18), drop:'54%', conv:'46%', time:'2–5 days'},
+    {stage:'Purchase', traffic:Math.round(customers), drop:'-', conv:(data.type==='leadgen'?model.closeRate:model.cvr)+'%', time:'3–14 days'},
+    {stage:'Retention', traffic:Math.round(customers*.28), drop:'72%', conv:'28%', time:'30–60 days'}
+  ];
+
+  const funnel = [
+    {stage:'Visitors', volume:Math.round(clicks*2.6), conv:'100%', leak:'-'},
+    {stage:'Clicks', volume:Math.round(clicks), conv:(100/2.6).toFixed(0)+'%', leak:'Landing page bounce'},
+    {stage:'Leads', volume:Math.round(leads), conv:(model.leadRate).toFixed(1)+'%', leak:'Weak capture or low intent'},
+    {stage:'Customers', volume:Math.round(customers), conv: data.type==='leadgen' || data.type==='saas' ? model.closeRate.toFixed(1)+'%' : model.cvr.toFixed(1)+'%', leak:'Offer friction / proof gap'},
+    {stage:'Repeat Buyers', volume:Math.round(customers*.24), conv:'24%', leak:'Retention flow underbuilt'}
+  ];
+
+  return {overall, clicks, leads, customers, revenue, projectedRevenue, incrementalRevenue, cpl, cac, roas, mer, payback, benchmark, channels, journey, funnel};
+}
+
+function render() {
+  const d = computeDerived(state);
+  const q = id => document.getElementById(id);
+
+  q('brand').textContent = state.brand;
+  q('industry').textContent = state.industry;
+  q('audience').textContent = state.audience;
+  q('pricing').textContent = state.pricing;
+  q('positioning').textContent = state.positioning;
+  q('promise').textContent = state.promise;
+  q('maturity').textContent = state.maturity;
+  q('confidenceLabel').textContent = state.confidence + '%';
+  q('pagesAnalyzed').textContent = state.pages;
+  q('benchmarked').textContent = state.benchmarked;
+  q('overallScoreInline').textContent = d.overall.toFixed(1) + '/10';
+  q('overallScore').textContent = d.overall.toFixed(1);
+  q('conversionReadiness').textContent = state.metrics.conversion.toFixed(1);
+  q('trustScore').textContent = state.metrics.trust.toFixed(1);
+  q('diffScore').textContent = state.metrics.differentiation.toFixed(1);
+  q('analyzedMeta').textContent = `${state.pages} pages modeled from the entered domain.`;
+  q('confidenceMeta').textContent = `Confidence score reflects coverage, consistency, and benchmark fit.`;
+  q('qualityMeta').textContent = `Best suited for strategic planning, sales conversations, and prioritization.`;
+
+  q('bars').innerHTML = metricsTemplate.map(m => {
+    const val = state.metrics[m.key];
+    return `<div class="metric"><div class="metric-score">${val.toFixed(1)}</div><div class="bar-group"><div class="bar ${m.color}" style="height:${val*12}px"></div></div><div class="metric-label">${m.label}</div></div>`;
+  }).join('');
+
+  q('strengths').innerHTML = state.strengths.map(s => `<li>${s}</li>`).join('');
+  q('weaknesses').innerHTML = state.weaknesses.map(s => `<li>${s}</li>`).join('');
+  q('opportunities').innerHTML = [
+    {title:'Improve conversion architecture', impact:'High', effort:'Medium', note:'Refine hero messaging, move proof higher, and add a stronger first-purchase incentive.'},
+    {title:'Strengthen lifecycle capture', impact:'High', effort:'Low', note:'Recover more traffic with better email or SMS capture and smarter follow-up.'},
+    {title:'Sharpen competitive differentiation', impact:'Medium', effort:'Medium', note:'Make the category gap explicit in copy, creative, and offer framing.'}
+  ].map((o,i)=>`<div class="op-item"><div class="op-head"><div class="row"><span class="rank ${i===0?'one':i===1?'two':'three'}">${i+1}</span><strong>${o.title}</strong></div><div class="row"><span class="pill pill-green">Impact: ${o.impact}</span><span class="pill pill-blue">Effort: ${o.effort}</span></div></div><p class="small" style="margin-top:8px;">${o.note}</p></div>`).join('');
+
+  q('currentRevenue').textContent = fmtMoney(state.currentRevenue);
+  q('projectedRevenue').textContent = fmtMoney(d.projectedRevenue);
+  q('incrementalRevenue').textContent = fmtMoney(d.incrementalRevenue);
+  q('paybackPeriod').textContent = (d.payback ? d.payback.toFixed(1) : '0.0') + ' mo';
+  q('cac').textContent = fmtMoney(d.cac);
+  q('cpl').textContent = fmtMoney(d.cpl);
+  q('roas').textContent = d.roas.toFixed(1) + 'x';
+  q('mer').textContent = d.mer.toFixed(1) + 'x';
+
+  q('risks').innerHTML = state.risks.map(r=>`<div class="risk-row"><div><strong>${r.name}</strong><p class="small" style="margin-top:6px;">${r.note}</p></div><span class="risk-badge risk-${r.level}">${r.level.toUpperCase()}</span></div>`).join('');
+
+  q('roadmap').innerHTML = [
+    {title:'First 30 Days', list:state.roadmap.d30},
+    {title:'Days 31–60', list:state.roadmap.d60},
+    {title:'Days 61–90', list:state.roadmap.d90}
+  ].map(r=>`<div class="road-card"><h4>${r.title}</h4><ul class="clean">${r.list.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+  q('benchmarking').innerHTML = d.benchmark.map(b=> {
+    const width = clamp((b.yours/10)*100,0,100);
+    const delta = (b.yours - b.industryAvg).toFixed(1);
+    return `<div class="bench-row"><div class="bench-head"><div><strong>${b.label}</strong><div class="mini-bar-wrap"><div class="mini-bar" style="width:${width}%"></div></div></div><div>${b.yours.toFixed(1)}</div><div>${b.industryAvg.toFixed(1)}</div><div>${b.leader.toFixed(1)} <span class="delta ${delta>=0?'up':'down'}">${delta>=0?'+':''}${delta}</span></div></div></div>`;
+  }).join('');
+
+  q('trend').textContent = state.market.trend;
+  q('searchDemand').textContent = state.market.searchDemand;
+  q('competitionIntensity').textContent = state.market.competition;
+  q('opportunityClass').textContent = state.market.class;
+  q('marketNarrative').textContent = state.market.narrative;
+
+  q('funnelTable').innerHTML = d.funnel.map(f => `<tr><td>${f.stage}</td><td>${fmtNum(f.volume)}</td><td>${f.conv}</td><td>${f.leak}</td></tr>`).join('');
+  q('journeyRows').innerHTML = d.journey.map(j => `<div class="journey-row"><div class="journey-head"><div><strong>${j.stage}</strong></div><div>Volume: ${fmtNum(j.traffic)}</div><div>Drop-off: ${j.drop}</div><div>Conversion: ${j.conv}</div><div>Timing: ${j.time}</div></div></div>`).join('');
+
+  q('messagingAudit').innerHTML = state.messaging.map(i=>`<li>${i}</li>`).join('');
+  q('barriers').innerHTML = state.barriers.map(i=>`<li>${i}</li>`).join('');
+  q('personaValidation').innerHTML = state.persona.map(i=>`<li>${i}</li>`).join('');
+  q('resources').innerHTML = state.resources.map(i=>`<li>${i}</li>`).join('');
+  q('primaryRec').textContent = state.primaryRec;
+  q('secondaryRec').textContent = state.secondaryRec;
+  q('avoidRec').textContent = state.avoidRec;
+
+  q('channelForecast').innerHTML = d.channels.map(c => `<div class="channel-row"><div class="channel-head"><div><strong>${c.name}</strong></div><div>CPA: ${fmtMoney(c.cpa)}</div><div>Conv: ${c.conv}</div><div>ROI: ${c.roi}</div><div>Fit: ${c.fit}</div></div></div>`).join('');
+
+  syncForecastInputs();
+  recalcForecast();
+}
+
+function syncForecastInputs(){
+  document.getElementById('forecastSpend').value = Math.round(state.adSpend);
+  document.getElementById('forecastAov').value = Math.round(state.aov);
+  document.getElementById('forecastGoal').value = Math.round(state.currentRevenue * 1.2);
+  document.querySelectorAll('.preset-card').forEach(card => card.classList.toggle('active', card.dataset.model === state.type));
+}
+
+function recalcForecast() {
+  const spend = Number(document.getElementById('forecastSpend').value || state.adSpend || 0);
+  const aov = Number(document.getElementById('forecastAov').value || state.aov || 0);
+  const scenario = document.getElementById('scenario').value;
+  const goal = Number(document.getElementById('forecastGoal').value || 0);
+  const type = state.type;
+  const model = {...(presetModels[type] || presetModels.ecommerce)};
+  if (scenario === 'conservative') { model.cpc *= 1.12; model.leadRate *= 0.88; model.cvr *= 0.9; model.closeRate *= 0.9; }
+  if (scenario === 'aggressive') { model.cpc *= 0.92; model.leadRate *= 1.18; model.cvr *= 1.15; model.closeRate *= 1.12; }
+  const recommendationLift = 1 + ((10 - state.metrics.conversion) * 0.045) + ((10 - state.metrics.trust) * 0.02);
+  const clicks = spend / model.cpc;
+  const leads = clicks * (model.leadRate/100) * recommendationLift;
+  const customers = (type === 'leadgen' || type === 'saas') ? leads * (model.closeRate/100) : clicks * (model.cvr/100) * recommendationLift;
+  const revenue = customers * aov;
+
+  document.getElementById('forecastClicks').textContent = fmtNum(Math.round(clicks));
+  document.getElementById('forecastLeads').textContent = fmtNum(Math.round(leads));
+  document.getElementById('forecastCustomers').textContent = fmtNum(Math.round(customers));
+  document.getElementById('forecastRevenue').textContent = fmtMoney(Math.round(revenue));
+
+  const goalCheck = revenue >= goal ? 'On Track' : 'Below Target';
+  document.getElementById('goalCheck').textContent = goalCheck;
+  document.getElementById('goalNarrative').textContent = revenue >= goal
+    ? `Projected revenue exceeds the current goal by ${fmtMoney(revenue - goal)} under the selected scenario.`
+    : `Projected revenue falls short by ${fmtMoney(goal - revenue)}. The fastest levers are higher conversion rate, stronger AOV, or more efficient CPC.`;
+
+  const sensitivity = [
+    {label:'If CPC rises by 15%', base:Math.round(revenue), changed:Math.round(revenue / 1.15), note:'Traffic drops and revenue compresses.'},
+    {label:'If conversion improves by 20%', base:Math.round(revenue), changed:Math.round(revenue * 1.2), note:'Better page performance lifts revenue quickly.'},
+    {label:'If AOV increases by 10%', base:Math.round(revenue), changed:Math.round(revenue * 1.1), note:'Bundles and upsells create cleaner growth.'}
+  ];
+  document.getElementById('sensitivityRows').innerHTML = sensitivity.map(s => {
+    const delta = s.changed - s.base;
+    return `<div class="sens-row"><div class="sens-head"><div><strong>${s.label}</strong><div class="small" style="margin-top:6px;">${s.note}</div></div><div>Base: ${fmtMoney(s.base)}</div><div>New: ${fmtMoney(s.changed)}</div><div class="delta ${delta>=0?'up':'down'}">${delta>=0?'+':''}${fmtMoney(delta)}</div></div></div>`;
+  }).join('');
+}
+
+function updateStateFromInputs(){
+  state.brand = document.getElementById('brandInput').value || state.brand;
+  state.industry = document.getElementById('industryInput').value || state.industry;
+  state.audience = document.getElementById('audienceInput').value || state.audience;
+  state.pricing = document.getElementById('pricingInput').value || state.pricing;
+  state.positioning = document.getElementById('positioningInput').value || state.positioning;
+  state.maturity = document.getElementById('maturityInput').value || state.maturity;
+  state.confidence = Number(document.getElementById('confidenceInput').value || state.confidence);
+  state.currentRevenue = Number(document.getElementById('revenueInput').value || state.currentRevenue);
+  state.adSpend = Number(document.getElementById('adSpendInput').value || state.adSpend);
+  state.aov = Number(document.getElementById('aovInput').value || state.aov);
+  render();
+}
+
+function fillEditor(){
+  document.getElementById('brandInput').value = state.brand;
+  document.getElementById('industryInput').value = state.industry;
+  document.getElementById('audienceInput').value = state.audience;
+  document.getElementById('pricingInput').value = state.pricing;
+  document.getElementById('positioningInput').value = state.positioning;
+  document.getElementById('maturityInput').value = state.maturity;
+  document.getElementById('confidenceInput').value = state.confidence;
+  document.getElementById('revenueInput').value = state.currentRevenue;
+  document.getElementById('adSpendInput').value = state.adSpend;
+  document.getElementById('aovInput').value = state.aov;
+}
+
+function generateFromUrl(url){
+  state = sampleFromUrl(url);
+  document.getElementById('scanStatus').textContent = 'Report generated';
+  document.getElementById('lastScanMeta').textContent = `Last scan: ${new Date().toLocaleString()}`;
+  fillEditor();
+  render();
+}
+
+function applySmartDefaults(){
+  const type = state.type;
+  const defaults = {
+    ecommerce:{spend:9000,aov:74}, leadgen:{spend:15000,aov:3200}, info:{spend:7000,aov:149}, saas:{spend:18000,aov:900}
+  }[type] || {spend:9000,aov:74};
+  document.getElementById('forecastSpend').value = defaults.spend;
+  document.getElementById('forecastAov').value = defaults.aov;
+  recalcForecast();
+}
+
+function exportJson(){
+  const payload = {state, derived: computeDerived(state)};
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'decision_grade_brand_report.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.getElementById('toggleEditorBtn').addEventListener('click', () => {
+  document.getElementById('editor').classList.toggle('open');
+  fillEditor();
+});
+document.getElementById('applyBtn').addEventListener('click', updateStateFromInputs);
+document.getElementById('resetBtn').addEventListener('click', () => { state = sampleFromUrl(); fillEditor(); render(); });
+document.getElementById('loadSampleBtn').addEventListener('click', () => generateFromUrl('https://glowskincare.com'));
+document.getElementById('useDemoUrlBtn').addEventListener('click', () => generateFromUrl('https://orbitflow.ai'));
+document.getElementById('demoPresetBtn').addEventListener('click', () => generateFromUrl('https://glowskincare.com'));
+document.getElementById('generateReportBtn').addEventListener('click', () => generateFromUrl(document.getElementById('urlInput').value || 'https://glowskincare.com'));
+document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+document.getElementById('smartDefaultsBtn').addEventListener('click', applySmartDefaults);
+document.getElementById('recalcForecastBtn').addEventListener('click', recalcForecast);
+document.getElementById('scenario').addEventListener('change', recalcForecast);
+['forecastSpend','forecastAov','forecastGoal'].forEach(id=>document.getElementById(id).addEventListener('input', recalcForecast));
+document.querySelectorAll('.preset-card').forEach(card => card.addEventListener('click', () => {
+  state.type = card.dataset.model;
+  syncForecastInputs();
+  recalcForecast();
+}));
+
+fillEditor();
+render();
+</script>
+</body>
+</html>
